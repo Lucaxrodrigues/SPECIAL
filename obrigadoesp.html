@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F&oacute;rmula Aprobada - Alfa Max</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --background: hsl(0 0% 0%);
+      --foreground: hsl(45 40% 90%);
+      --card: hsl(0 0% 5%);
+      --primary: hsl(45 65% 55%);
+      --primary-foreground: hsl(0 0% 0%);
+      --secondary: hsl(0 0% 12%);
+      --muted-foreground: hsl(45 20% 60%);
+      --accent: hsl(45 80% 65%);
+      --destructive: hsl(0 70% 50%);
+      --border: hsl(0 0% 20%);
+      --gradient-primary: linear-gradient(135deg, hsl(45 65% 55%), hsl(45 80% 65%));
+      --gradient-dark: linear-gradient(180deg, hsl(0 0% 0%), hsl(0 0% 5%));
+      --shadow-gold: 0 10px 40px -10px hsl(45 65% 55% / 0.4);
+      --glow-gold: 0 0 30px hsl(45 80% 65% / 0.3);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--gradient-dark);
+      color: var(--foreground);
+      min-height: 100vh;
+    }
+    .progress-header { width: 100%; background: var(--background); border-bottom: 1px solid var(--border); }
+    .warning-bar { background-color: hsla(0, 70%, 50%, 0.1); border-bottom: 1px solid hsla(0, 70%, 50%, 0.2); padding: 0.75rem 1rem; }
+    .warning-bar p { font-size: 0.75rem; text-align: center; color: var(--foreground); line-height: 1.3; }
+    .warning-bar span { font-weight: 700; }
+    .progress-section { padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .progress-top { display: flex; align-items: center; justify-content: space-between; }
+    .progress-top .step { font-size: 0.875rem; font-weight: 600; color: var(--foreground); }
+    .progress-top .percent { font-size: 0.875rem; font-weight: 700; color: var(--primary); }
+    .progress-bar-bg { width: 100%; height: 0.5rem; background: var(--secondary); border-radius: 9999px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--gradient-primary); transition: all 0.5s ease-out; box-shadow: var(--glow-gold); }
+    .progress-title { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding-top: 0.5rem; }
+    .progress-title p { font-size: 0.875rem; color: var(--foreground); font-weight: 500; }
+    .progress-title .brand { color: var(--primary); font-weight: 700; }
+
+    .container { max-width: 672px; margin: 0 auto; padding: 3rem 1rem; }
+    @media (min-width: 640px) { .container { padding-top: 5rem; padding-bottom: 5rem; } }
+
+    .card { background: var(--card); border-radius: 1rem; padding: 2rem; border: 1px solid var(--border); box-shadow: var(--shadow-gold); text-align: center; }
+    @media (min-width: 640px) { .card { padding: 3rem; } }
+    .card + .card { margin-top: 2rem; }
+    .card-inner { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .check-icon { display: flex; justify-content: center; }
+    .check-icon svg { width: 5rem; height: 5rem; color: #22c55e; }
+
+    .card h1 { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    @media (min-width: 640px) { .card h1 { font-size: 1.875rem; } }
+
+    .card .text { font-size: 1rem; color: var(--foreground); line-height: 1.6; }
+    @media (min-width: 640px) { .card .text { font-size: 1.125rem; } }
+    .card .text .highlight { color: var(--primary); font-weight: 700; }
+
+    .tracking-box { background: var(--secondary); border-radius: 0.75rem; padding: 1.5rem; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.75rem; }
+    .tracking-box .title { font-size: 1rem; font-weight: 600; color: var(--foreground); }
+    @media (min-width: 640px) { .tracking-box .title { font-size: 1.125rem; } }
+    .tracking-box .desc { font-size: 0.875rem; color: var(--muted-foreground); line-height: 1.6; }
+    @media (min-width: 640px) { .tracking-box .desc { font-size: 1rem; } }
+
+    .contact-card { text-align: center; }
+    .contact-card h2 { font-size: 1.25rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; }
+    @media (min-width: 640px) { .contact-card h2 { font-size: 1.5rem; } }
+    .contact-card .subtitle { font-size: 0.875rem; color: var(--muted-foreground); margin-bottom: 1.5rem; }
+    @media (min-width: 640px) { .contact-card .subtitle { font-size: 1rem; } }
+
+    .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-link {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--secondary); border-radius: 0.75rem; padding: 1rem;
+      border: 1px solid var(--border); text-decoration: none; color: inherit;
+      transition: border-color 0.2s;
+    }
+    .contact-link:hover { border-color: var(--primary); }
+    .contact-link svg { width: 1.5rem; height: 1.5rem; color: var(--primary); flex-shrink: 0; }
+    .contact-link .info { text-align: left; }
+    .contact-link .info .label { font-size: 0.875rem; color: var(--muted-foreground); }
+    .contact-link .info .value { font-size: 1rem; font-weight: 600; color: var(--foreground); }
+
+    .footer-text { text-align: center; color: var(--muted-foreground); font-size: 0.75rem; margin-top: 2rem; }
+    @media (min-width: 640px) { .footer-text { font-size: 0.875rem; } }
+
+    @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fade-in 0.3s ease-out; }
+
+    /* --- ACCESO CARD (login area) --- */
+    .access-card { background: var(--card); border-radius: 1rem; padding: 1.75rem; border: 2px solid var(--primary); box-shadow: 0 12px 48px -10px hsl(45 65% 55% / 0.5); margin-top: 2rem; }
+    @media (min-width: 640px) { .access-card { padding: 2.5rem; } }
+    .access-card h2 { font-size: 1.4rem; font-weight: 800; color: var(--primary); text-align: center; margin-bottom: 0.5rem; line-height: 1.3; }
+    @media (min-width: 640px) { .access-card h2 { font-size: 1.7rem; } }
+    .access-card .subtitle { font-size: 0.95rem; color: var(--muted-foreground); text-align: center; margin-bottom: 1.5rem; line-height: 1.5; }
+    @media (min-width: 640px) { .access-card .subtitle { font-size: 1.05rem; } }
+
+    .access-steps { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
+    .access-step { display: flex; align-items: flex-start; gap: 0.9rem; background: var(--secondary); padding: 0.9rem 1rem; border-radius: 0.75rem; border: 1px solid var(--border); }
+    .access-step .num { flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; background: var(--gradient-primary); color: var(--primary-foreground); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; line-height: 1; }
+    .access-step .txt { flex: 1; font-size: 0.98rem; color: var(--foreground); line-height: 1.55; }
+    .access-step .txt strong { color: var(--primary); font-weight: 700; }
+    @media (min-width: 640px) { .access-step .txt { font-size: 1.05rem; } }
+
+    .pass-box { background: hsl(0 0% 0%); border: 2px dashed var(--primary); border-radius: 0.75rem; padding: 1rem 0.6rem 0.85rem; margin-top: 0.75rem; text-align: center; }
+    .pass-box .lbl { font-size: 0.75rem; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; font-weight: 600; }
+    .pass-box .val { font-size: 1.05rem; font-family: 'Courier New', monospace; color: var(--primary); font-weight: 800; letter-spacing: 0; white-space: nowrap; overflow-x: auto; padding: 0 0.3rem; -webkit-overflow-scrolling: touch; }
+    @media (min-width: 640px) { .pass-box .val { font-size: 1.55rem; } }
+    @media (min-width: 380px) { .pass-box .val { font-size: 1.2rem; } }
+    @media (min-width: 480px) { .pass-box .val { font-size: 1.4rem; } }
+    .copy-btn { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.65rem; padding: 0.5rem 1rem; background: var(--secondary); color: var(--foreground); border: 1px solid var(--primary); border-radius: 0.5rem; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .copy-btn:hover { background: var(--primary); color: var(--primary-foreground); }
+    .copy-btn.copied { background: #22c55e; color: #fff; border-color: #22c55e; }
+    .copy-btn svg { width: 1rem; height: 1rem; }
+
+    .access-img-wrap { margin: 1.5rem 0; background: #fff; border-radius: 0.75rem; padding: 0.5rem; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+    .access-img-wrap img { width: 100%; height: auto; display: block; border-radius: 0.5rem; }
+    .access-img-caption { text-align: center; font-size: 0.8rem; color: var(--muted-foreground); margin-top: 0.6rem; font-style: italic; }
+
+    .access-btn { display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; margin-top: 1.5rem; padding: 1.15rem 1rem; background: #22c55e; color: #fff; text-decoration: none; border-radius: 0.85rem; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; box-shadow: 0 8px 26px rgba(34,197,94,.45); transition: transform 0.2s, box-shadow 0.2s; animation: btn-pulse 2.4s ease-in-out infinite; }
+    @media (min-width: 640px) { .access-btn { font-size: 1.25rem; padding: 1.3rem 1rem; } }
+    .access-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(34,197,94,.6); }
+    .access-btn svg { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+    @keyframes btn-pulse { 0%,100% { transform: scale(1); box-shadow: 0 8px 26px rgba(34,197,94,.45); } 50% { transform: scale(1.02); box-shadow: 0 14px 36px rgba(34,197,94,.65); } }
+
+    .access-help { margin-top: 1rem; text-align: center; font-size: 0.85rem; color: var(--muted-foreground); line-height: 1.55; }
+    .access-help a { color: var(--primary); text-decoration: underline; font-weight: 600; }
+
+    .extras-box { background: linear-gradient(135deg, hsla(45,80%,55%,0.12), hsla(45,80%,55%,0.05)); border: 2px solid var(--primary); border-radius: 0.85rem; padding: 1.1rem 1rem; margin-top: 1.5rem; }
+    .extras-box .head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.7rem; }
+    .extras-box .head .icon { font-size: 1.4rem; line-height: 1; flex-shrink: 0; }
+    .extras-box .head .ttl { font-size: 1rem; font-weight: 800; color: var(--primary); line-height: 1.3; }
+    @media (min-width: 640px) { .extras-box .head .ttl { font-size: 1.1rem; } }
+    .extras-box .desc { font-size: 0.9rem; color: var(--foreground); line-height: 1.6; margin-bottom: 0.7rem; }
+    @media (min-width: 640px) { .extras-box .desc { font-size: 0.98rem; } }
+    .extras-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .extras-item { display: flex; align-items: center; gap: 0.55rem; background: var(--secondary); padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border); font-size: 0.9rem; color: var(--foreground); }
+    .extras-item .check { color: #22c55e; font-weight: 800; flex-shrink: 0; font-size: 1.05rem; }
+    .extras-item strong { color: var(--primary); font-weight: 700; }
+    @media (min-width: 640px) { .extras-item { font-size: 0.98rem; } }
+
+    @media (min-width: 640px) {
+      .warning-bar p { font-size: 0.875rem; }
+      .progress-title p { font-size: 1rem; }
+    }
+  </style>
+  <script id="alfa-meta-script">/* M2: own visitor/action IDs are separate from the real Meta cookie identifiers. */
+(()=>{'use strict';
+const PIXEL='25604776625865776',PIXELS=[PIXEL,'1455575249884825'],API='https://alfa-max-stripe.lucaszrodx.workers.dev';
+const KEY='alfa-marketing-v1',VISITOR='alfa-meta-visitor-v2',ATTR='alfa-meta-attribution-v2',QUEUE='alfa-meta-queue-live-p1';
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const attrs=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','campaign_id','adset_id','ad_id','placement','site_source_name'];
+const entry=new URLSearchParams(location.search),pageId=crypto.randomUUID(),pageTime=Math.floor(Date.now()/1000);
+let choice=null,automatic=false,visitor=null,visitToken=null,booting=null,auth=null,scriptReady=false,scriptStarted=false,checkoutId=null,contactWaiting=null,flushing=false,retryTimer=null,policyReady=false,pixelGraceUntil=0;
+const pending=new Map(),receiptsSeen=new Map();let attribution={},realClick=null;
+function read(k,session=false){try{return JSON.parse((session?sessionStorage:localStorage).getItem(k)||'null');}catch{return null;}}
+function save(k,v,session=false){try{(session?sessionStorage:localStorage).setItem(k,JSON.stringify(v));}catch{}}
+function cookie(k){try{return document.cookie.split('; ').find(x=>x.startsWith(k+'='))?.slice(k.length+1)||'';}catch{return '';}}
+function allowed(){return choice!==false&&(choice===true||automatic);}
+function cleanSource(){return location.origin+location.pathname;}
+function rememberAttribution(){
+ const old=read(ATTR);attribution=old&&Date.now()-old.at<90*86400000?old.data:{};realClick=old?.click&&Date.now()-old.click.createdAt<90*86400000?old.click:null;
+ const fresh={};for(const k of attrs){const v=entry.get(k);if(v&&v.length<=200&&!/[\\u0000-\\u001f@]/.test(v))fresh[k]=v;}
+ // A new explicit campaign replaces the previous campaign rather than mixing keys.
+ if(Object.keys(fresh).length)attribution=fresh;
+
+ const click=entry.get('fbclid');
+ if(click&&/^[A-Za-z0-9_.-]{1,450}$/.test(click)){
+  const existing=cookie('_fbc');
+  if(!existing.endsWith('.'+click)){
+   const value=realClick?.fbclid===click?realClick.fbc:'fb.1.'+Date.now()+'.'+click;
+   realClick={fbclid:click,fbc:value,createdAt:realClick?.fbclid===click?realClick.createdAt:Date.now()};
+   try{document.cookie='_fbc='+value+'; Max-Age=7776000; Path=/; Secure; SameSite=Lax';}catch{}
+  }
+ }
+ const native=cookie('_fbc');if(/^fb\\.\\d+\\.\\d{10,16}\\.[A-Za-z0-9_.-]+$/.test(native)){realClick={fbclid:native.split('.').slice(3).join('.'),fbc:native,createdAt:Number(native.split('.')[2])};}
+ save(ATTR,{data:attribution,click:realClick,at:Date.now()});
+ // No random _fbp; fbc fallback is derived only from a real captured Meta click.
+}
+function context(){const c={choice,automatic,consent:choice===true,gpc:false,source:cleanSource()};if(allowed()){c.visitorId=visitor?.id;c.fbp=cookie('_fbp');c.fbc=cookie('_fbc')||realClick?.fbc||'';c.tracking={...attribution};}return c;}
+function persist(){save(QUEUE,[...pending.values()].slice(-100),true);}
+function enqueue(item){
+ if(!allowed())return;
+ const k=item.eventId;
+ if(pending.has(k))return;
+ const pixelSent=!!read('alfa-meta-sent:'+k),capiSent=item.name==='Purchase'||!!read('alfa-meta-capi:'+k);
+ if(pixelSent&&capiSent)return;
+ const record={...item,pixelSent,capiSent};pending.set(k,record);if(item.name==='Purchase')pixel(record);persist();schedule();
+}
+function schedule(){if(!retryTimer)retryTimer=setTimeout(()=>{retryTimer=null;flush();},1200);}
+async function post(path,body,token){const r=await fetch(API+'/v2/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),credentials:'omit',keepalive:true,signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('tracking_http_'+r.status);return r.json();}
+async function hash(v){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).map(x=>x.toString(16).padStart(2,'0')).join('');}
+function pixel(item){
+ if(!allowed()||!scriptReady||item.pixelSent)return;
+ const method=item.name==='CheckoutContactProvided'?'trackSingleCustom':'trackSingle';
+ for(const pixelId of PIXELS){
+   const key='alfa-meta-sent:'+pixelId+':'+item.eventId;
+   if(item.pixelSentIds?.includes(pixelId)||read(key))continue;
+   try{window.fbq(method,pixelId,item.name,item.custom,{eventID:item.eventId});
+    (item.pixelSentIds||(item.pixelSentIds=[])).push(pixelId);save(key,Date.now());
+   }catch{ /* A failure for one pixel must not prevent the other. */ }
+  }
+  item.pixelSent=PIXELS.every(id=>item.pixelSentIds?.includes(id)||read('alfa-meta-sent:'+id+':'+item.eventId));
+  if(item.pixelSent)save('alfa-meta-sent:'+item.eventId,Date.now());
+}
+async function flush(){
+ if(flushing||!allowed())return;flushing=true;
+ try{
+  if(!visitToken)await boot();
+  if(!scriptReady&&Date.now()<pixelGraceUntil){schedule();return;}
+  for(const [id,item]of pending){
+   if(!allowed())break;
+   if(item.eventTime<Date.now()/1000-86400){pending.delete(id);continue;}
+   pixel(item);
+   if(!item.capiSent&&visitToken){
+    const meta=item.frozenMeta||context();item.frozenMeta=meta;
+    try{const result=await post('meta-events',{visitorId:visitor.id,eventName:item.name,eventTime:item.eventTime,pageId:item.pageId,checkoutId:item.checkoutId,sessionId:item.sessionId,sessionToken:item.sessionToken,contact:item.contact,meta},visitToken);if(result.recorded){item.capiSent=true;save('alfa-meta-capi:'+id,Date.now());}}
+    catch{ /* Retry tracking; never interrupt payment or redirect. */ }
+   }
+   if(item.pixelSent&&item.capiSent)pending.delete(id);
+  }
+ }catch{}finally{flushing=false;persist();if(!retryTimer&&allowed()&&[...pending.values()].some(x=>!x.capiSent||!x.pixelSent)){retryTimer=setTimeout(()=>{retryTimer=null;flush();},15000);}}
+}
+async function startPixel(){
+ if(!allowed()||scriptStarted)return;scriptStarted=true;pixelGraceUntil=Date.now()+1200;
+ if(!window.fbq){const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments);};if(!window._fbq)window._fbq=f;f.push=f;f.loaded=true;f.version='2.0';f.queue=[];}
+ window.fbq('consent','grant');for(const pixelId of PIXELS)window.fbq('set','autoConfig',false,pixelId);
+ // Pixel performs its normal advanced-matching hashing; CAPI hashes the same raw ID.
+ for(const pixelId of PIXELS)window.fbq('init',pixelId,{external_id:visitor.id});
+ const script=document.createElement('script');script.async=true;script.src='https://connect.facebook.net/en_US/fbevents.js';
+ script.onload=()=>{scriptReady=true;sync();flush();};script.onerror=()=>{scriptStarted=false;flush();};document.head.append(script);
+}
+async function boot(){
+ if(!allowed())return;if(visitToken)return;if(booting)return booting;
+ booting=(async()=>{
+  const previous=read(VISITOR);visitor=previous&&uuid.test(previous.id)&&previous.until>Date.now()?previous:{id:crypto.randomUUID(),until:Date.now()+180*86400000};save(VISITOR,visitor);
+  rememberAttribution();
+  // Never depend on Pixel loading to enqueue server-side events.
+  startPixel().catch(()=>{});
+  let r;try{r=await post('meta-init',{visitorId:visitor.id,meta:context()});}catch{}
+  if(r?.visitToken)visitToken=r.visitToken;
+  for(const item of read(QUEUE,true)||[])if(item.eventTime>Date.now()/1000-86400&&!pending.has(item.eventId))pending.set(item.eventId,item);
+  enqueue({name:'PageView',eventId:'pv_'+pageId,eventTime:pageTime,pageId,custom:{integration_test:false,...attribution}});
+  if(auth?.isCheckout)queueIC();for(const r of receiptsSeen.values())queueReceipt(r);if(contactWaiting)contact(contactWaiting);sync();
+ })();try{await booting;}finally{booting=null;}
+}
+function sync(){
+ if(auth){post('meta-context',{sessionId:auth.id,meta:context()},auth.token).catch(()=>{});}
+ if(visitor&&visitToken){post('meta-choice',{visitorId:visitor.id,meta:context()},visitToken).catch(()=>{});}
+}
+function currentCheckout(){
+ if(checkoutId)return checkoutId;
+ const old=read('alfa-meta-checkout-live-p1',true);
+ checkoutId=old&&old.until>Date.now()&&uuid.test(old.id)?old.id:crypto.randomUUID();
+ save('alfa-meta-checkout-live-p1',{id:checkoutId,until:Date.now()+30*60000},true);return checkoutId;
+}
+function queueIC(){if(!allowed()||!auth?.isCheckout)return;const id=currentCheckout();enqueue({name:'InitiateCheckout',eventId:'checkout_'+id,eventTime:Math.floor(Date.now()/1000),checkoutId:id,sessionId:auth.id,sessionToken:auth.token,custom:{currency:'USD',value:27,value_basis:'offer_reference_usd',content_ids:['alfa_max'],content_type:'product',num_items:1,integration_test:false,...attribution}});}
+function observe(data,path,request){
+ if(data?.statusToken&&data.sessionId){auth={id:data.sessionId,token:data.statusToken,isCheckout:true};queueIC();sync();}
+ else if(request?.token&&request?.id){auth={id:request.id,token:request.token,isCheckout:['session','status','consent'].includes(path)};}
+ const receipts=[data?.metaPurchase,...(data?.metaPurchases||[])].filter(Boolean);
+ for(const r of receipts){receiptsSeen.set(r.eventId,r);queueReceipt(r);}
+ if(receipts.length)save('alfa-meta-checkout-live-p1',null,true);
+ if(contactWaiting)contact(contactWaiting);sync();flush();
+}
+function queueReceipt(r){
+ if(!r.eventId||typeof r.value!=='number')return;
+ enqueue({name:'Purchase',eventId:r.eventId,eventTime:Math.floor(Date.now()/1000),custom:{currency:r.currency,value:r.value,value_basis:r.value_basis,charged_currency:r.charged_currency,charged_value:r.charged_value,content_ids:[r.offer],content_type:'product',num_items:1,order_id:r.sessionId,integration_test:false,...attribution}});
+}
+async function contact(buyer){
+ contactWaiting={email:buyer?.email||'',phone:buyer?.phone||''};if(!allowed()||!auth?.isCheckout||!visitor)return;
+ const email=contactWaiting.email.trim().toLowerCase(),phone=contactWaiting.phone.replace(/\\D/g,'');
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return;
+ const id=currentCheckout();const c={em:await hash(email)};if(phone.length>=6&&phone.length<=15)c.ph=await hash(phone);
+ enqueue({name:'CheckoutContactProvided',eventId:'contact_'+id,eventTime:Math.floor(Date.now()/1000),checkoutId:id,sessionId:auth.id,sessionToken:auth.token,contact:c,custom:{currency:'USD',value:27,value_basis:'offer_reference_usd',content_ids:['alfa_max'],content_type:'product',num_items:1,integration_test:false,...attribution}});
+ contactWaiting=null;
+}
+function decide(value){
+ choice=value;save(KEY,{allowed:value,at:Date.now()});
+ if(!value){window.fbq?.('consent','revoke');pending.clear();persist();for(const k of ['_fbp','_fbc'])try{document.cookie=k+'=; Max-Age=0; Path=/; Secure; SameSite=Lax';document.cookie=k+'=; Max-Age=0; Path=/; Domain='+location.hostname+'; Secure; SameSite=Lax';}catch{}save(ATTR,null);realClick=null;attribution={};}
+ else{window.fbq?.('consent','grant');boot().then(flush).catch(()=>{});}
+ sync();updatePreference();
+}
+function updatePreference(){const el=document.getElementById('alfa-meta-state');if(el)el.textContent=allowed()?'Publicidad: activada.':'Publicidad: desactivada.';}
+async function init(){
+ // Inicialização direta: sem caixinha de preferências, sem gate, sem overlay.
+ choice=null;automatic=true;policyReady=true;
+ updatePreference();if(allowed()){try{await boot();flush();}catch{setTimeout(()=>boot().then(flush).catch(()=>{}),5000);}}
+}
+window.AlfaMeta={context,observe,contact,tracking:()=>({...attribution})};
+window.addEventListener?.('online',()=>{if(allowed()){startPixel().catch(()=>{});boot().then(flush).catch(()=>{});}});
+window.addEventListener?.('pagehide',()=>{if(allowed()){for(const item of pending.values())pixel(item);persist();}});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>init().catch(()=>{}),{once:true});else init().catch(()=>{});
+})();
+</script>
+</head>
+<body>
+  <div class="progress-header">
+    <div class="warning-bar">
+      <p><span>No cierre esta p&aacute;gina</span> &iexcl;esto podr&iacute;a generar un error en el procesamiento de su f&oacute;rmula!</p>
+    </div>
+    <div class="progress-section">
+      <div class="progress-top">
+        <span class="step">Paso 3 de 3</span>
+        <span class="percent">100%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width: 100%"></div>
+      </div>
+      <div class="progress-title">
+        <p>Bienvenido a la App <span class="brand">Alfa Max</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container animate-fade-in">
+    <div class="card">
+      <div class="card-inner">
+        <div class="check-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <h1>&iexcl;F&oacute;rmula Aprobada!</h1>
+        <p class="text">Su f&oacute;rmula fue <span class="highlight">personalizada con &eacute;xito</span> en base a la informaci&oacute;n que usted proporcion&oacute;. Fue desarrollada especialmente para su perfil.</p>
+        <div class="tracking-box">
+          <p class="title">&#9989; Su compra fue aprobada</p>
+          <p class="desc">Su compra fue aprobada y su f&oacute;rmula ya fue generada con &eacute;xito. Dentro de su correo, verifique la <span class="highlight">bandeja de entrada</span> y la carpeta de <span class="highlight">spam</span> para acceder a su protocolo.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD DE ACCESO AL ÁREA DE MIEMBROS -->
+    <div class="access-card">
+      <h2>&#128273; Acceda a su contenido ahora</h2>
+      <p class="subtitle">Siga estos 4 pasos simples para entrar a su &aacute;rea de miembros y ver todo su material:</p>
+
+      <div class="access-steps">
+        <div class="access-step">
+          <div class="num">1</div>
+          <div class="txt">Haga clic en el bot&oacute;n verde de <strong>abajo</strong>. Se abrir&aacute; una nueva ventana con la pantalla de login.</div>
+        </div>
+        <div class="access-step">
+          <div class="num">2</div>
+          <div class="txt">En el campo <strong>&laquo;Correo Electr&oacute;nico&raquo;</strong> escriba el <strong>MISMO email</strong> que us&oacute; cuando hizo su compra.</div>
+        </div>
+        <div class="access-step">
+          <div class="num">3</div>
+          <div class="txt">En el campo <strong>&laquo;Contrase&ntilde;a&raquo;</strong> escriba exactamente esto:
+            <div class="pass-box">
+              <div class="lbl">Su contrase&ntilde;a</div>
+              <div class="val" id="passVal">acceso@alfamax</div>
+              <button type="button" class="copy-btn" id="copyPassBtn" onclick="copyPass()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span id="copyBtnTxt">Copiar contrase&ntilde;a</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="access-step">
+          <div class="num">4</div>
+          <div class="txt">Haga clic en el bot&oacute;n <strong>&laquo;iniciar sesi&oacute;n&raquo;</strong> y listo, ya podr&aacute; ver su contenido.</div>
+        </div>
+      </div>
+
+      <div class="access-img-wrap">
+        <img src="acceso-instrucciones.png" alt="Instrucciones visuales para el login en el &aacute;rea de miembros de Alfa Max">
+      </div>
+      <p class="access-img-caption">&#128071; As&iacute; se ve la pantalla de login. Complete los datos como muestra la imagen.</p>
+
+      <a href="https://alfa-max-app.memberkit.com.br/" target="_blank" rel="noopener noreferrer" class="access-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+        Acceder a mi contenido
+      </a>
+
+      <div class="extras-box">
+        <div class="head">
+          <span class="icon">&#127873;</span>
+          <span class="ttl">&iquest;Compr&oacute; productos adicionales? &iexcl;Ya est&aacute;n incluidos!</span>
+        </div>
+        <p class="desc">Si adquiri&oacute; alguno de los productos adicionales durante su compra, <strong style="color:var(--primary);font-weight:700">ya fueron agregados autom&aacute;ticamente</strong> dentro de su &aacute;rea de miembros. No necesita hacer nada m&aacute;s &mdash; solo entre con su email y contrase&ntilde;a y los ver&aacute; disponibles:</p>
+        <div class="extras-list">
+          <div class="extras-item"><span class="check">&#10003;</span><span><strong>Protocolo X</strong> &mdash; incluido autom&aacute;ticamente</span></div>
+          <div class="extras-item"><span class="check">&#10003;</span><span><strong>T&oacute;nico Africano Acelerador</strong> &mdash; incluido autom&aacute;ticamente</span></div>
+          <div class="extras-item"><span class="check">&#10003;</span><span><strong>Acompa&ntilde;amiento VIP</strong> &mdash; incluido autom&aacute;ticamente</span></div>
+        </div>
+      </div>
+
+      <p class="access-help">&iquest;No puede entrar? Escr&iacute;banos a <a href="mailto:guiasuporteoficial@gmail.com">guiasuporteoficial@gmail.com</a> o WhatsApp <a href="https://wa.me/5519999962986" target="_blank" rel="noopener noreferrer">+55 19 99996-2986</a> y le ayudamos.</p>
+    </div>
+
+    <div class="card contact-card">
+      <h2>&iquest;Necesita ayuda?</h2>
+      <p class="subtitle">Cont&aacute;ctenos por cualquiera de los canales a continuaci&oacute;n:</p>
+      <div class="contact-links">
+        <a href="mailto:guiasuporteoficial@gmail.com" class="contact-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+          <div class="info">
+            <p class="label">Correo electr&oacute;nico</p>
+            <p class="value">guiasuporteoficial@gmail.com</p>
+          </div>
+        </a>
+        <a href="https://wa.me/5519999962986" target="_blank" rel="noopener noreferrer" class="contact-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          <div class="info">
+            <p class="label">WhatsApp</p>
+            <p class="value">+55 19 99996-2986</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-text">
+      <p>&#10003; Gracias por elegir Alfa Max</p>
+    </div>
+  </div>
+
+  <script>
+    function copyPass(){
+      var val = document.getElementById('passVal').textContent.trim();
+      var btn = document.getElementById('copyPassBtn');
+      var txt = document.getElementById('copyBtnTxt');
+      var done = function(){
+        btn.classList.add('copied');
+        txt.textContent = '✓ ¡Copiado!';
+        setTimeout(function(){
+          btn.classList.remove('copied');
+          txt.innerHTML = 'Copiar contraseña';
+        }, 2200);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(val).then(done, function(){ fallback(); });
+      } else {
+        fallback();
+      }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = val; ta.style.position='fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); done(); } catch(e){}
+        document.body.removeChild(ta);
+      }
+    }
+  </script>
+</body>
+</html>
