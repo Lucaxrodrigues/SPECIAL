@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alfa Max</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:'Inter',system-ui,-apple-system,sans-serif;
+      min-height:100vh;
+      background:#000;
+      color:hsl(45 40% 90%);
+    }
+
+    /* ===========================
+       QUIZ + LOADING (tema escuro)
+       =========================== */
+    #screen-quiz, #screen-loading{
+      --background: hsl(0 0% 0%);
+      --foreground: hsl(45 40% 90%);
+      --card: hsl(0 0% 5%);
+      --primary: hsl(45 65% 55%);
+      --primary-foreground: hsl(0 0% 0%);
+      --secondary: hsl(0 0% 12%);
+      --muted-foreground: hsl(45 20% 60%);
+      --accent: hsl(45 80% 65%);
+      --border: hsl(0 0% 20%);
+      --gradient-primary: linear-gradient(135deg, hsl(45 65% 55%), hsl(45 80% 65%));
+      --gradient-dark: linear-gradient(180deg, hsl(0 0% 0%), hsl(0 0% 5%));
+      --shadow-gold: 0 10px 40px -10px hsl(45 65% 55% / 0.4);
+      --glow-gold: 0 0 30px hsl(45 80% 65% / 0.3);
+      background: var(--gradient-dark);
+      color: var(--foreground);
+      min-height: 100vh;
+    }
+    #screen-quiz .progress-header,
+    #screen-loading .progress-header{ width:100%; background:var(--background); border-bottom:1px solid var(--border); }
+    #screen-quiz .warning-bar,
+    #screen-loading .warning-bar{ background-color:hsla(0,70%,50%,0.1); border-bottom:1px solid hsla(0,70%,50%,0.2); padding:.75rem 1rem; }
+    #screen-quiz .warning-bar p,
+    #screen-loading .warning-bar p{ font-size:.75rem; text-align:center; color:var(--foreground); line-height:1.3; margin:0; }
+    #screen-quiz .warning-bar span,
+    #screen-loading .warning-bar span{ font-weight:700; }
+    #screen-quiz .progress-section,
+    #screen-loading .progress-section{ padding:1rem; display:flex; flex-direction:column; gap:.75rem; }
+    #screen-quiz .progress-top,
+    #screen-loading .progress-top{ display:flex; align-items:center; justify-content:space-between; }
+    #screen-quiz .progress-top .step,
+    #screen-loading .progress-top .step{ font-size:.875rem; font-weight:600; color:var(--foreground); }
+    #screen-quiz .progress-top .percent,
+    #screen-loading .progress-top .percent{ font-size:.875rem; font-weight:700; color:var(--primary); }
+    #screen-quiz .progress-bar-bg,
+    #screen-loading .progress-bar-bg{ width:100%; height:.5rem; background:var(--secondary); border-radius:9999px; overflow:hidden; }
+    #screen-quiz .progress-bar-fill,
+    #screen-loading .progress-bar-fill{ height:100%; background:var(--gradient-primary); transition:all .5s ease-out; box-shadow:var(--glow-gold); }
+    #screen-quiz .progress-title,
+    #screen-loading .progress-title{ display:flex; align-items:center; justify-content:center; gap:.75rem; padding-top:.5rem; }
+    #screen-quiz .progress-title p,
+    #screen-loading .progress-title p{ font-size:.875rem; color:var(--foreground); font-weight:500; margin:0; }
+    #screen-quiz .progress-title .brand,
+    #screen-loading .progress-title .brand{ color:var(--primary); font-weight:700; }
+
+    #screen-quiz .container,
+    #screen-loading .container{ max-width:672px; margin:0 auto; padding:2rem 1rem; }
+    @media(min-width:640px){
+      #screen-quiz .container,
+      #screen-loading .container{ padding-top:3rem; padding-bottom:3rem; }
+    }
+
+    #screen-quiz .card,
+    #screen-loading .card{ background:var(--card); border-radius:1rem; padding:1.5rem; border:1px solid var(--border); box-shadow:var(--shadow-gold); }
+    @media(min-width:640px){
+      #screen-quiz .card,
+      #screen-loading .card{ padding:2rem; }
+    }
+    #screen-quiz .card h2,
+    #screen-loading .card h2{ font-size:1.5rem; font-weight:700; text-align:center; margin-bottom:2rem; color:var(--primary); line-height:1.3; }
+    @media(min-width:640px){
+      #screen-quiz .card h2,
+      #screen-loading .card h2{ font-size:1.875rem; }
+    }
+
+    #screen-quiz .fields{ display:flex; flex-direction:column; gap:1.5rem; }
+    #screen-quiz .field{ display:flex; flex-direction:column; gap:.5rem; }
+    #screen-quiz .field label{ font-size:1rem; font-weight:600; color:var(--foreground); }
+    @media(min-width:640px){ #screen-quiz .field label{ font-size:1.125rem; } }
+    #screen-quiz .field input{
+      width:100%; height:3rem; font-size:1rem; padding:0 1rem;
+      background:var(--secondary); border:1px solid var(--border); border-radius:.75rem;
+      color:var(--foreground); outline:none; font-family:inherit;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    @media(min-width:640px){ #screen-quiz .field input{ height:3.5rem; font-size:1.125rem; } }
+    #screen-quiz .field input::placeholder{ color:var(--muted-foreground); }
+    #screen-quiz .field input:focus{ border-color:var(--primary); box-shadow:0 0 0 2px hsl(45 65% 55% / 0.3); }
+
+    #screen-quiz .btn-submit{
+      width:100%; margin-top:2rem; height:3rem; font-size:1rem; font-weight:700;
+      background:var(--gradient-primary); color:var(--primary-foreground);
+      border:none; border-radius:.75rem; cursor:pointer; font-family:inherit;
+      box-shadow:var(--shadow-gold); transition:all .2s;
+    }
+    @media(min-width:640px){ #screen-quiz .btn-submit{ height:3.5rem; font-size:1.125rem; } }
+    #screen-quiz .btn-submit:hover{ opacity:.9; box-shadow:var(--glow-gold); }
+
+    #screen-quiz .footer-text,
+    #screen-loading .footer-text{ text-align:center; color:var(--muted-foreground); font-size:.75rem; margin-top:1.5rem; }
+    @media(min-width:640px){
+      #screen-quiz .footer-text,
+      #screen-loading .footer-text{ font-size:.875rem; }
+    }
+    #screen-quiz .footer-text p,
+    #screen-loading .footer-text p{ margin:0; font-size:inherit; color:inherit; }
+    #screen-quiz .footer-text p + p,
+    #screen-loading .footer-text p + p{ margin-top:.5rem; }
+
+    .toast{
+      position:fixed; bottom:1.5rem; right:1.5rem; background:hsla(0,70%,50%,.95);
+      color:#fff; padding:1rem 1.5rem; border-radius:.75rem; font-size:.875rem;
+      box-shadow:0 10px 30px rgba(0,0,0,.5); z-index:9999;
+      transform:translateY(100px); opacity:0; transition:all .3s ease;
+      max-width:360px;
+    }
+    .toast.show{ transform:translateY(0); opacity:1; }
+    .toast-title{ font-weight:700; margin-bottom:.25rem; }
+    .toast-desc{ font-weight:400; opacity:.9; }
+
+    #screen-loading .container{ padding:3rem 1rem; }
+    @media(min-width:640px){ #screen-loading .container{ padding-top:5rem; padding-bottom:5rem; } }
+    #screen-loading .card{ padding:2rem; }
+    @media(min-width:640px){ #screen-loading .card{ padding:3rem; } }
+    #screen-loading .card-inner{ display:flex; flex-direction:column; gap:2rem; }
+    #screen-loading .card h2{ font-size:1.25rem; margin-bottom:0; }
+    @media(min-width:640px){ #screen-loading .card h2{ font-size:1.5rem; } }
+    #screen-loading .main-progress{ display:flex; flex-direction:column; gap:1rem; }
+    #screen-loading .main-progress-bg{ width:100%; height:.75rem; background:var(--secondary); border-radius:9999px; overflow:hidden; }
+    #screen-loading .main-progress-fill{
+      height:100%; width:0%;
+      background:var(--gradient-primary);
+      border-radius:9999px;
+      transition:width .1s linear;
+    }
+    #screen-loading .main-progress-text{ text-align:center; font-size:1.125rem; color:var(--foreground); font-weight:500; }
+    @media(min-width:640px){ #screen-loading .main-progress-text{ font-size:1.25rem; } }
+    #screen-loading .desc{ font-size:1rem; text-align:center; color:var(--muted-foreground); line-height:1.6; margin:0; }
+    @media(min-width:640px){ #screen-loading .desc{ font-size:1.125rem; } }
+
+    @keyframes fade-in{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+    .animate-fade-in{ animation:fade-in .3s ease-out; }
+    @media(min-width:640px){
+      #screen-quiz .warning-bar p,
+      #screen-loading .warning-bar p{ font-size:.875rem; }
+      #screen-quiz .progress-title p,
+      #screen-loading .progress-title p{ font-size:1rem; }
+    }
+
+  </style>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-MKF9HT6T');</script>
+  <!-- End Google Tag Manager -->
+
+  <!-- Alfa Meta tracking (opcional — troque o PIXEL se o ED tiver outro) -->
+  <script id="alfa-meta-script">
+  (()=>{'use strict';
+  const PIXEL='25604776625865776',PIXELS=[PIXEL,'1455575249884825'],API='https://alfa-max-stripe.lucaszrodx.workers.dev';
+  const KEY='alfa-marketing-v1',VISITOR='alfa-meta-visitor-v2',ATTR='alfa-meta-attribution-v2',QUEUE='alfa-meta-queue-live-p1';
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const attrs=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','campaign_id','adset_id','ad_id','placement','site_source_name'];
+  const entry=new URLSearchParams(location.search),pageId=crypto.randomUUID(),pageTime=Math.floor(Date.now()/1000);
+  let choice=null,automatic=false,visitor=null,visitToken=null,booting=null,auth=null,scriptReady=false,scriptStarted=false,checkoutId=null,contactWaiting=null,flushing=false,retryTimer=null,pixelGraceUntil=0;
+  const pending=new Map(),receiptsSeen=new Map();let attribution={},realClick=null;
+  function read(k,session=false){try{return JSON.parse((session?sessionStorage:localStorage).getItem(k)||'null');}catch{return null;}}
+  function save(k,v,session=false){try{(session?sessionStorage:localStorage).setItem(k,JSON.stringify(v));}catch{}}
+  function cookie(k){try{return document.cookie.split('; ').find(x=>x.startsWith(k+'='))?.slice(k.length+1)||'';}catch{return '';}}
+  function allowed(){return choice!==false&&(choice===true||automatic);}
+  function cleanSource(){return location.origin+location.pathname;}
+  function rememberAttribution(){const old=read(ATTR);attribution=old&&Date.now()-old.at<90*86400000?old.data:{};realClick=old?.click&&Date.now()-old.click.createdAt<90*86400000?old.click:null;const fresh={};for(const k of attrs){const v=entry.get(k);if(v&&v.length<=200&&!Array.from(v).some(c=>c.charCodeAt(0)<32||c==='@'))fresh[k]=v;}if(Object.keys(fresh).length)attribution=fresh;const click=entry.get('fbclid');if(click&&/^[A-Za-z0-9_.-]{1,450}$/.test(click)){const existing=cookie('_fbc');if(!existing.endsWith('.'+click)){const value=realClick?.fbclid===click?realClick.fbc:'fb.1.'+Date.now()+'.'+click;realClick={fbclid:click,fbc:value,createdAt:realClick?.fbclid===click?realClick.createdAt:Date.now()};try{document.cookie='_fbc='+value+'; Max-Age=7776000; Path=/; Secure; SameSite=Lax';}catch{}}}const native=cookie('_fbc');if(/^fb\\.\\d+\\.\\d{10,16}\\.[A-Za-z0-9_.-]+$/.test(native)){realClick={fbclid:native.split('.').slice(3).join('.'),fbc:native,createdAt:Number(native.split('.')[2])};}save(ATTR,{data:attribution,click:realClick,at:Date.now()});}
+  function context(){const c={choice,automatic,consent:choice===true,gpc:false,source:cleanSource()};if(allowed()){c.visitorId=visitor?.id;c.fbp=cookie('_fbp');c.fbc=cookie('_fbc')||realClick?.fbc||'';c.tracking={...attribution};}return c;}
+  function persist(){save(QUEUE,[...pending.values()].slice(-100),true);}
+  function enqueue(item){if(!allowed())return;const k=item.eventId;if(pending.has(k))return;const pixelSent=!!read('alfa-meta-sent:'+k),capiSent=item.name==='Purchase'||!!read('alfa-meta-capi:'+k);if(pixelSent&&capiSent)return;const record={...item,pixelSent,capiSent};pending.set(k,record);if(item.name==='Purchase')pixel(record);persist();schedule();}
+  function schedule(){if(!retryTimer)retryTimer=setTimeout(()=>{retryTimer=null;flush();},1200);}
+  async function post(path,body,token){const r=await fetch(API+'/v2/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),credentials:'omit',keepalive:true,signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('tracking_http_'+r.status);return r.json();}
+  async function hash(v){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))).map(x=>x.toString(16).padStart(2,'0')).join('');}
+  function pixel(item){if(!allowed()||!scriptReady||item.pixelSent)return;const method=item.name==='CheckoutContactProvided'?'trackSingleCustom':'trackSingle';for(const pixelId of PIXELS){const key='alfa-meta-sent:'+pixelId+':'+item.eventId;if(item.pixelSentIds?.includes(pixelId)||read(key))continue;try{window.fbq(method,pixelId,item.name,item.custom,{eventID:item.eventId});(item.pixelSentIds||(item.pixelSentIds=[])).push(pixelId);save(key,Date.now());}catch{}}item.pixelSent=PIXELS.every(id=>item.pixelSentIds?.includes(id)||read('alfa-meta-sent:'+id+':'+item.eventId));if(item.pixelSent)save('alfa-meta-sent:'+item.eventId,Date.now());}
+  async function flush(){if(flushing||!allowed())return;flushing=true;try{if(!visitToken)await boot();if(!scriptReady&&Date.now()<pixelGraceUntil){schedule();return;}for(const [id,item]of pending){if(!allowed())break;if(item.eventTime<Date.now()/1000-86400){pending.delete(id);continue;}pixel(item);if(!item.capiSent&&visitToken){const meta=item.frozenMeta||context();item.frozenMeta=meta;try{const result=await post('meta-events',{visitorId:visitor.id,eventName:item.name,eventTime:item.eventTime,pageId:item.pageId,checkoutId:item.checkoutId,sessionId:item.sessionId,sessionToken:item.sessionToken,contact:item.contact,meta},visitToken);if(result.recorded){item.capiSent=true;save('alfa-meta-capi:'+id,Date.now());}}catch{}}if(item.pixelSent&&item.capiSent)pending.delete(id);}}catch{}finally{flushing=false;persist();if(!retryTimer&&allowed()&&[...pending.values()].some(x=>!x.capiSent||!x.pixelSent)){retryTimer=setTimeout(()=>{retryTimer=null;flush();},15000);}}}
+  async function startPixel(){if(!allowed()||scriptStarted)return;scriptStarted=true;pixelGraceUntil=Date.now()+1200;if(!window.fbq){const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments);};if(!window._fbq)window._fbq=f;f.push=f;f.loaded=true;f.version='2.0';f.queue=[];}window.fbq('consent','grant');for(const pixelId of PIXELS)window.fbq('set','autoConfig',false,pixelId);for(const pixelId of PIXELS)window.fbq('init',pixelId,{external_id:visitor.id});const script=document.createElement('script');script.async=true;script.src='https://connect.facebook.net/en_US/fbevents.js';script.onload=()=>{scriptReady=true;sync();flush();};script.onerror=()=>{scriptStarted=false;flush();};document.head.append(script);}
+  async function boot(){if(!allowed())return;if(visitToken)return;if(booting)return booting;booting=(async()=>{const previous=read(VISITOR);visitor=previous&&uuid.test(previous.id)&&previous.until>Date.now()?previous:{id:crypto.randomUUID(),until:Date.now()+180*86400000};save(VISITOR,visitor);rememberAttribution();startPixel().catch(()=>{});let r;try{r=await post('meta-init',{visitorId:visitor.id,meta:context()});}catch{}if(r?.visitToken)visitToken=r.visitToken;for(const item of read(QUEUE,true)||[])if(item.eventTime>Date.now()/1000-86400&&!pending.has(item.eventId))pending.set(item.eventId,item);enqueue({name:'PageView',eventId:'pv_'+pageId,eventTime:pageTime,pageId,custom:{integration_test:false,...attribution}});if(auth?.isCheckout)queueIC();for(const r of receiptsSeen.values())queueReceipt(r);if(contactWaiting)contact(contactWaiting);sync();})();try{await booting;}finally{booting=null;}}
+  function sync(){if(auth){post('meta-context',{sessionId:auth.id,meta:context()},auth.token).catch(()=>{});}if(visitor&&visitToken){post('meta-choice',{visitorId:visitor.id,meta:context()},visitToken).catch(()=>{});}}
+  function currentCheckout(){if(checkoutId)return checkoutId;const old=read('alfa-meta-checkout-live-p1',true);checkoutId=old&&old.until>Date.now()&&uuid.test(old.id)?old.id:crypto.randomUUID();save('alfa-meta-checkout-live-p1',{id:checkoutId,until:Date.now()+30*60000},true);return checkoutId;}
+  function queueIC(){if(!allowed()||!auth?.isCheckout)return;const id=currentCheckout();enqueue({name:'InitiateCheckout',eventId:'checkout_'+id,eventTime:Math.floor(Date.now()/1000),checkoutId:id,sessionId:auth.id,sessionToken:auth.token,custom:{currency:'USD',value:27,value_basis:'offer_reference_usd',content_ids:['alfa_max'],content_type:'product',num_items:1,integration_test:false,...attribution}});}
+  function observe(data,path,request){if(data?.statusToken&&data.sessionId){auth={id:data.sessionId,token:data.statusToken,isCheckout:true};queueIC();sync();}else if(request?.token&&request?.id){auth={id:request.id,token:request.token,isCheckout:['session','status','consent'].includes(path)};}const receipts=[data?.metaPurchase,...(data?.metaPurchases||[])].filter(Boolean);for(const r of receipts){receiptsSeen.set(r.eventId,r);queueReceipt(r);}if(receipts.length)save('alfa-meta-checkout-live-p1',null,true);if(contactWaiting)contact(contactWaiting);sync();flush();}
+  function queueReceipt(r){if(!r.eventId||typeof r.value!=='number')return;enqueue({name:'Purchase',eventId:r.eventId,eventTime:Math.floor(Date.now()/1000),custom:{currency:r.currency,value:r.value,value_basis:r.value_basis,charged_currency:r.charged_currency,charged_value:r.charged_value,content_ids:[r.offer],content_type:'product',num_items:1,order_id:r.sessionId,integration_test:false,...attribution}});}
+  async function contact(buyer){contactWaiting={email:buyer?.email||'',phone:buyer?.phone||''};if(!allowed()||!auth?.isCheckout||!visitor)return;const email=contactWaiting.email.trim().toLowerCase(),phone=contactWaiting.phone.replace(/\\D/g,'');if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return;const id=currentCheckout();const c={em:await hash(email)};if(phone.length>=6&&phone.length<=15)c.ph=await hash(phone);enqueue({name:'CheckoutContactProvided',eventId:'contact_'+id,eventTime:Math.floor(Date.now()/1000),checkoutId:id,sessionId:auth.id,sessionToken:auth.token,contact:c,custom:{currency:'USD',value:27,value_basis:'offer_reference_usd',content_ids:['alfa_max'],content_type:'product',num_items:1,integration_test:false,...attribution}});contactWaiting=null;}
+  function updatePreference(){const el=document.getElementById('alfa-meta-state');if(el)el.textContent=allowed()?'Publicidad: activada.':'Publicidad: desactivada.';}
+  async function init(){choice=null;automatic=true;updatePreference();if(allowed()){try{await boot();flush();}catch{setTimeout(()=>boot().then(flush).catch(()=>{}),5000);}}}
+  window.AlfaMeta={context,observe,contact,tracking:()=>({...attribution})};
+  window.addEventListener?.('online',()=>{if(allowed()){startPixel().catch(()=>{});boot().then(flush).catch(()=>{});}});
+  window.addEventListener?.('pagehide',()=>{if(allowed()){for(const item of pending.values())pixel(item);persist();}});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>init().catch(()=>{}),{once:true});else init().catch(()=>{});
+  })();
+  </script>
+</head>
+<body class="state-quiz">
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MKF9HT6T"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <!-- ===========================
+       SCREEN 1: QUIZ
+       =========================== -->
+  <div id="screen-quiz">
+    <div class="progress-header">
+      <div class="warning-bar">
+        <p><span>No cierre esta p&aacute;gina</span> &iexcl;esto podr&iacute;a generar un error en el procesamiento de su f&oacute;rmula!</p>
+      </div>
+      <div class="progress-section">
+        <div class="progress-top">
+          <span class="step">Paso 1 de 3</span>
+          <span class="percent">35%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width: 35%"></div>
+        </div>
+        <div class="progress-title">
+          <p>Bienvenido a la App <span class="brand">Alfa Max</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <form id="quizForm" class="animate-fade-in">
+        <div class="card">
+          <h2>Informaci&oacute;n Personal</h2>
+          <div class="fields">
+            <div class="field">
+              <label for="weight">&iquest;Cu&aacute;l es su peso en libras (lb)?</label>
+              <input id="weight" type="number" placeholder="Ej: 165" min="66" max="662" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="age">&iquest;Cu&aacute;l es su edad?</label>
+              <input id="age" type="number" placeholder="Ej: 35" min="18" max="120" />
+            </div>
+            <div class="field">
+              <div role="group" aria-labelledby="heightLabel">
+                <div id="heightLabel" style="font-weight:600;margin-bottom:.6rem">¿Cuál es su estatura?</div>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem">
+                  <label for="feet">Pies (ft)
+                    <input id="feet" type="number" inputmode="numeric" min="3" max="8" placeholder="Ej: 5" required />
+                  </label>
+                  <label for="inches">Pulgadas (in)
+                    <input id="inches" type="number" inputmode="numeric" min="0" max="11" placeholder="Ej: 9" required />
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="penisSize">&iquest;Desea aumentar el tama&ntilde;o y engrosar su pene? Si es as&iacute;, &iquest;en cu&aacute;ntas pulgadas (in)?</label>
+              <input id="penisSize" type="text" placeholder="" />
+            </div>
+            <div class="field">
+              <label for="duration">&iquest;Cu&aacute;nto tiempo le gustar&iacute;a durar en el sexo sin eyacular?</label>
+              <input id="duration" type="text" placeholder="" />
+            </div>
+            <div class="field">
+              <label for="multipleTimes">&iquest;Le gustar&iacute;a tener sexo m&aacute;s de una vez seguida?</label>
+              <input id="multipleTimes" type="text" placeholder="Ej: S&iacute;, 2 veces" />
+            </div>
+            <div class="field">
+              <label for="healthProblems">&iquest;Tiene alg&uacute;n problema de salud que le gustar&iacute;a informarnos?</label>
+              <input id="healthProblems" type="text" placeholder="Ej: No tengo / Diabetes" />
+            </div>
+            <div class="field">
+              <label for="medications">&iquest;Toma alg&uacute;n medicamento de forma continua?</label>
+              <input id="medications" type="text" placeholder="Ej: No / Nombre del medicamento" />
+            </div>
+            <div class="field">
+              <label for="prostateSurgery">&iquest;Se ha realizado alguna cirug&iacute;a de pr&oacute;stata?</label>
+              <input id="prostateSurgery" type="text" placeholder="Ej: No / S&iacute;" />
+            </div>
+            <div class="field">
+              <label for="whatsapp">&iquest;Le gustar&iacute;a recibir su receta por WhatsApp? Si es as&iacute;, deje su n&uacute;mero para que nos pongamos en contacto</label>
+              <input id="whatsapp" type="tel" placeholder="Ej: +1 (305) 555-0123" />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit">Continuar</button>
+        </div>
+        <div class="footer-text">
+          <p>&#128274; Su informaci&oacute;n est&aacute; segura</p>
+          <p>&#10003; Datos encriptados y protegidos</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===========================
+       SCREEN 2: LOADING
+       =========================== -->
+  <div id="screen-loading" style="display:none">
+    <div class="progress-header">
+      <div class="warning-bar">
+        <p><span>No cierre esta p&aacute;gina</span> &iexcl;esto podr&iacute;a generar un error en el procesamiento de su f&oacute;rmula!</p>
+      </div>
+      <div class="progress-section">
+        <div class="progress-top">
+          <span class="step">Paso 2 de 3</span>
+          <span class="percent">70%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width: 70%"></div>
+        </div>
+        <div class="progress-title">
+          <p>Bienvenido a la App <span class="brand">Alfa Max</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="animate-fade-in">
+        <div class="card">
+          <div class="card-inner">
+            <h2>Analizando su f&oacute;rmula personalizada...</h2>
+            <div class="main-progress">
+              <div class="main-progress-bg">
+                <div id="progressFill" class="main-progress-fill"></div>
+              </div>
+              <p id="progressText" class="main-progress-text">0%</p>
+            </div>
+            <p class="desc">Calculando su protocolo en base a su edad, peso, estatura e informaci&oacute;n proporcionada...</p>
+          </div>
+        </div>
+        <div class="footer-text">
+          <p>&#8987; Aguarde mientras preparamos su protocolo personalizado</p>
+          <p>&#10003; Basado en su informaci&oacute;n personal</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">
+    <div class="toast-title">Campos obligatorios</div>
+    <div class="toast-desc">Por favor, complete todos los campos.</div>
+  </div>
+
+  <script>
+    function showScreen(name){
+      ['quiz','loading'].forEach(function(s){
+        document.getElementById('screen-'+s).style.display = (s===name?'block':'none');
+      });
+      document.body.className = 'state-' + name;
+      window.scrollTo(0,0);
+    }
+
+    document.getElementById('quizForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      var w = document.getElementById('weight').value.trim();
+      var a = document.getElementById('age').value.trim();
+      var ft = document.getElementById('feet').value.trim();
+      var inches = document.getElementById('inches').value.trim();
+      if(!w || !a || !ft || !inches){
+        var toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(function(){ toast.classList.remove('show'); }, 3000);
+        return;
+      }
+      showScreen('loading');
+      startLoading();
+    });
+
+    function startLoading(){
+      var LOADING_DURATION = 20000;
+      var progressFill = document.getElementById('progressFill');
+      var progressText = document.getElementById('progressText');
+      const start = performance.now();
+      function update(now) {
+        const percent = Math.min(100, Math.max(0, (now-start)*100/LOADING_DURATION));
+        progressFill.style.width = percent + '%';
+        progressText.textContent = Math.floor(percent) + '%';
+        if (percent < 100) requestAnimationFrame(update);
+        else setTimeout(function(){
+          window.location.replace('https://dropixeditoralivros.com/obrigadoesp.html');
+        }, 150);
+      }
+      requestAnimationFrame(update);
+    }
+  </script>
+</body>
+</html>
